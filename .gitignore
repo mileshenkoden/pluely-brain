@@ -1,0 +1,50 @@
+# Secrets & local config
+config.json
+.env
+.env.*
+!config.example.json
+
+# Models & big binaries
+models/
+*.bin
+*.gguf
+*.onnx
+*.zip
+*.dmg
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
+.AppleDouble
+.Spotlight-V100
+.Trashes
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Swift / Xcode
+.build/
+DerivedData/
+*.app
+xcuserdata/
+*.xcuserstate
+
+# Personal screenshots & test inputs
+problem*.*
+*.tiff
+screenshots/
+
+# Tooling
+.serena/
+.claude/settings.local.json
+.claude/budget.json
+
+# Personal / coursework skills & materials (keep local)
+skills/matan-*.md
+matan-*/

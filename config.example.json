@@ -1,0 +1,21 @@
+{
+  "mode": "cli",
+  "local_engine": "llamacpp",
+  "cli_bin": "",
+  "cli_model": "haiku",
+  "custom_cli_cmd": "",
+  "local_base_url": "http://127.0.0.1:8080/v1",
+  "local_model": "qwen3.5-4b",
+  "api_provider": "deepseek",
+  "api_base_url": "https://api.deepseek.com/v1",
+  "api_key": "YOUR_API_KEY_HERE",
+  "api_model": "deepseek-chat",
+  "active_skills": [],
+  "onboarding_done": false,
+  "user_resume": "",
+  "job_description": "",
+  "stt_provider": "local",
+  "stt_language": "auto",
+  "deepgram_api_key": "YOUR_API_KEY_HERE",
+  "mic_mode": "qa_and_commands"
+}
