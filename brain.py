@@ -2563,7 +2563,36 @@ def ask_vision(image_bytes, image_b64, mime_type, ocr_text, prompt, context, cfg
 # HTTP Server
 # ---------------------------------------------------------------------------
 
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _is_loopback_url(url):
+    try:
+        return urllib.parse.urlsplit(url).hostname in LOOPBACK_HOSTS
+    except ValueError:
+        return False
+
+
 class H(BaseHTTPRequestHandler):
+    def parse_request(self):
+        """Reject requests that a web page could send.
+
+        Binding to 127.0.0.1 does not keep browsers out: any open site can POST here, and
+        /v1/test and /v1/config accept a command to run. Native clients send no Origin.
+        """
+        if not super().parse_request():
+            return False
+        origin = self.headers.get("Origin")
+        if (
+            not _is_loopback_url("//" + self.headers.get("Host", ""))  # DNS rebinding
+            or (origin is not None and not _is_loopback_url(origin))
+            or self.headers.get("Sec-Fetch-Site") == "cross-site"
+        ):
+            self.close_connection = True
+            self._send_error(403, "Forbidden: only local clients are allowed")
+            return False
+        return True
+
     def _send(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         try:

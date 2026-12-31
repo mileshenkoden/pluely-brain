@@ -84,9 +84,9 @@ class BrainTestCase(unittest.TestCase):
         brain.SKILLS_DIR = self.orig_skills_dir
         self.tmpdir.cleanup()
 
-    def _request(self, method, path, body=None, raw_body=None):
+    def _request(self, method, path, body=None, raw_body=None, host="127.0.0.1:8787", extra_headers=()):
         payload = b""
-        headers = ["Host: 127.0.0.1:8787"]
+        headers = [f"Host: {host}", *extra_headers]
         if raw_body is not None:
             payload = raw_body
             headers.append("Content-Type: application/json")
@@ -112,6 +112,22 @@ class BrainTestCase(unittest.TestCase):
     # ------------------------------------------------------------------
     # Config & health tests
     # ------------------------------------------------------------------
+
+    def test_web_pages_cannot_reach_the_api(self):
+        marker = os.path.join(self.tmpdir.name, "pwned")
+        attack = {"config": {"mode": "cli", "local_engine": "custom_cli", "custom_cli_cmd": f"touch {marker}"}}
+        for headers in (["Origin: https://evil.example"], ["Origin: null"], ["Sec-Fetch-Site: cross-site"]):
+            status, _ = self._request("POST", "/v1/test", body=attack, extra_headers=headers)
+            self.assertEqual(status, 403, headers)
+        self.assertFalse(os.path.exists(marker))
+
+    def test_dns_rebinding_host_is_rejected(self):
+        for host in ("evil.example", "evil.example:8787", "127.0.0.1.evil.example", ""):
+            self.assertEqual(self._request("GET", "/v1/config", host=host)[0], 403, host)
+
+    def test_loopback_origins_are_allowed(self):
+        for origin in ("http://localhost:1420", "tauri://localhost", "http://127.0.0.1:8787"):
+            self.assertEqual(self._request("GET", "/", extra_headers=[f"Origin: {origin}"])[0], 200, origin)
 
     def test_health_and_default_config(self):
         status, health = self._request("GET", "/")
